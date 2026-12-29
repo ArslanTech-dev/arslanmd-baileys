@@ -47,8 +47,10 @@ export type BrowsersMap = {
 	baileys(browser: string): [string, string, string]
 	/** Shows up as Windows. */
 	windows(browser: string): [string, string, string]
-	/** Shows up as an Android device. */
+	/** Shows up as an Android device, named `browser`. */
 	android(browser: string): [string, string, string]
+	/** Ready-made entry for a plain Android phone (no name needed). */
+	androidPhone(): [string, string, string]
 	/** Shows up as the operating system this process runs on. */
 	appropriate(browser: string): [string, string, string]
 }
