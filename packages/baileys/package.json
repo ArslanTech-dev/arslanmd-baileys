@@ -2,9 +2,11 @@
   "name": "baileys",
   "type": "module",
   "version": "7.3.1",
-  "description": "TypeScript library for the WhatsApp Web API, actively maintained by WhiskeySockets. Docs: https://baileys.wiki",
+  "description": "TypeScript library for the WhatsApp Web API — ARSLAN MD fork maintained by ArslaTechs, based on the original Baileys by WhiskeySockets. Upstream docs: https://baileys.wiki",
   "keywords": [
     "baileys",
+    "arslanmd",
+    "arslan-xmd",
     "whatsapp",
     "whatsapp-web",
     "whatsapp-api",
@@ -12,10 +14,10 @@
     "signal-protocol",
     "automation"
   ],
-  "homepage": "https://baileys.wiki",
+  "homepage": "https://github.com/ArslanTech-dev/arslanmd-baileys",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/WhiskeySockets/Baileys.git",
+    "url": "git+https://github.com/ArslanTech-dev/arslanmd-baileys.git",
     "directory": "packages/baileys"
   },
   "funding": [
@@ -23,7 +25,7 @@
     "https://github.com/sponsors/jlucaso1"
   ],
   "license": "MIT",
-  "author": "Rajeh Taher",
+  "author": "ArslaTechs",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "files": [
