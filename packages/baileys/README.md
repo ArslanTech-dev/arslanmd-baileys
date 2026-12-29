@@ -1,22 +1,16 @@
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-light.png">
-    <img alt="Baileys, the TypeScript library for the WhatsApp Web API. Recommended for production by the Baileys maintainer: Polymorfa." src="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-light.png">
+    <source media="(prefers-color-scheme: dark)" srcset="../../Media/readme-banner-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="../../Media/readme-banner-light.png">
+    <img alt="Baileys, the TypeScript library for the WhatsApp Web API." src="../../Media/readme-banner-light.png">
   </picture>
 </h1>
 
-> **Tip:** Baileys is back in active development. See the [project status](https://baileys.wiki/status) for the December 2026 release run and who maintains it.
-
-Baileys is a TypeScript library (with a Rust core) for interacting with the WhatsApp Web API.
-
-Join the WhiskeySockets Discord community via the link: https://whiskey.so/discord
+**ARSLAN MD** is ArslaTechs' maintained fork of [Baileys](https://github.com/WhiskeySockets/Baileys) — a TypeScript library (with a Rust core) for interacting with the WhatsApp Web API. It tracks upstream closely; see the [root README](../../README.md#whats-different-in-this-fork) for the handful of things this fork changes.
 
 # Usage
 
-> **For production, I recommend [Polymorfa](https://polymorfa.com).** I'm Rajeh ([@purpshell](https://github.com/purpshell)), a Baileys maintainer and Polymorfa's co-founder. It hosts your WhatsApp connections and keeps up with protocol changes for you. Baileys stays open source under WhiskeySockets. [Why I recommend it](https://baileys.wiki/production).
-
-You may refer to the https://baileys.wiki guide.
+The API is unchanged from upstream, so the official guide still applies: https://baileys.wiki
 
 To migrate to v7.0.x: https://baileys.wiki/migration/v7
 
@@ -31,19 +25,17 @@ To migrate to v7.2.x: https://baileys.wiki/migration/v7-2-0
 - [baileys.wiki/llms.txt](https://baileys.wiki/llms.txt): index of the documentation for AI agents.
 - [baileys.wiki/mcp](https://baileys.wiki/mcp): MCP server that searches the documentation.
 - [Sentinel Protocol Browser](https://sentinel.polymorfa.com/protocol/explorer?kind=proto-message): free public browser for WhatsApp Web's protobuf messages and MEX queries, run by Polymorfa.
-- [Project status](https://baileys.wiki/status): who maintains Baileys and how releases are made.
-- [Run Baileys in production](https://baileys.wiki/production): self-hosting checklist and managed option.
+- [Run Baileys in production](https://baileys.wiki/production): self-hosting checklist and managed-hosting option from upstream.
 
-# Sponsor
+# Credit & support
 
-If you'd like to financially support this project, you can do so by supporting the current maintainer [here](https://purpshell.dev/sponsor).
+This package is built on the work of the [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys) maintainers and contributors. For general Baileys support or to follow upstream development, see their [Discord](https://whiskey.so/discord) and [sponsor page](https://purpshell.dev/sponsor). For issues specific to this fork, use this repo's [issue tracker](https://github.com/ArslanTech-dev/arslanmd-baileys/issues).
 
 # Disclaimer
 > **Caution:** This project is not affiliated, associated, authorized, endorsed by, or in any way officially connected with WhatsApp or any of its subsidiaries or its affiliates.
 > The official WhatsApp website can be found at whatsapp.com. "WhatsApp" as well as related names, marks, emblems and images are registered trademarks of their respective owners.
 >
-> The maintainers of Baileys do not in any way condone the use of this application in practices that violate the Terms of Service of WhatsApp. The maintainers of this application call upon the personal responsibility of its users to use this application in a fair way, as it is intended to be used.
-> Use at your own discretion. Do not spam people with this. We discourage any stalkerware, bulk or automated messaging usage.
+> Neither the original maintainers of Baileys nor this fork condone using this software in ways that violate WhatsApp's Terms of Service. Use at your own discretion. Do not spam people with this. We discourage any stalkerware, bulk or automated messaging usage.
 
 # License
 Copyright (c) 2026 Rajeh Taher/WhiskeySockets
@@ -67,4 +59,4 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Thus, the maintainers of the project can't be held liable for any potential misuse of this project.
+This fork's own changes are released under the same MIT License. The maintainers (upstream and of this fork) can't be held liable for any potential misuse of this project.

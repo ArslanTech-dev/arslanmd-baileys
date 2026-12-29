@@ -1,37 +1,46 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-light.png">
-  <img alt="Baileys, the TypeScript library for the WhatsApp Web API. Recommended for production by the Baileys maintainer: Polymorfa." src="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./Media/readme-banner-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="./Media/readme-banner-light.png">
+  <img alt="Baileys, the TypeScript library for the WhatsApp Web API." src="./Media/readme-banner-light.png">
 </picture>
 
-# Baileys monorepo
+# ARSLAN MD — Baileys fork
 
-This repository hosts five npm packages developed together:
+This is **ArslaTechs**' maintained fork of [Baileys](https://github.com/WhiskeySockets/Baileys), the TypeScript library for the WhatsApp Web API. It's kept in sync with upstream and carries a small set of changes used by our own projects (like the **ARSLAN XMD** bot).
+
+All credit for the original library goes to [WhiskeySockets](https://github.com/WhiskeySockets/Baileys) and its maintainers. See [`LICENSE`](./LICENSE) for the original MIT copyright, which this fork keeps intact.
+
+## What's different in this fork
+
+- Package metadata (homepage, repository, author) points here instead of upstream.
+- `Browsers.androidPhone()` — a ready-made Android companion entry, so you don't have to name a device yourself.
+- The default `browser` option is `Browsers.macOS('Safari')` instead of `Browsers.macOS('Chrome')`, for more consistent pairing-code requests.
+
+Everything else — the API, the protocol handling, the docs at [baileys.wiki](https://baileys.wiki) — is unchanged from upstream.
+
+## Packages in this repo
 
 | Package | Path | Description |
 |---|---|---|
-| [`baileys`](./packages/baileys) | `packages/baileys/` | The TypeScript WhatsApp Web library. Published to npm as `baileys` (and mirrored as `@whiskeysockets/baileys`). |
-| [`baileys-core`](./packages/core) | `packages/core/` | The Rust → WebAssembly core used by `baileys`: binary protocol, Noise, Signal, app-state and message secret crypto. Published to npm as `baileys-core` (and mirrored as `@whiskeysockets/baileys-core`). |
-| [`protococktail`](./packages/proto) | `packages/proto/` | WhatsApp protobuf schema and generated bindings used by `baileys`, versioned `<major>.<WA Web revision>.<patch>`. Published to npm as `protococktail`. |
-| [`libsignal`](./packages/libsignal) | `packages/libsignal/` | Signal sessions and sender keys over a small store interface, built on the core. Successor of libsignal-node 6.x; keeps its session storage format. Published to npm as `libsignal`. |
-| [`baileys-voip`](./packages/voip) | `packages/voip/` | Voice and video calls for Baileys: 1:1 and group calls, call links, audio and video players, on whatsapp-rust's calling stack compiled to WebAssembly. Published to npm as `baileys-voip`. |
+| [`baileys`](./packages/baileys) | `packages/baileys/` | The TypeScript WhatsApp Web library. |
+| [`baileys-core`](./packages/core) | `packages/core/` | The Rust → WebAssembly core used by `baileys`: binary protocol, Noise, Signal, app-state and message secret crypto. |
+| [`protococktail`](./packages/proto) | `packages/proto/` | WhatsApp protobuf schema and generated bindings used by `baileys`. |
+| [`libsignal`](./packages/libsignal) | `packages/libsignal/` | Signal sessions and sender keys over a small store interface, built on the core. |
+| [`baileys-voip`](./packages/voip) | `packages/voip/` | Voice and video calls for Baileys. |
 
-If you want to **use Baileys**, install it from npm. You don't need to clone this repo.
+> Upstream publishes these to npm under the `baileys` / `@whiskeysockets/*` names. This fork is not published separately — build it from source (below), or point your project's dependency at this repo/commit.
 
-> [!TIP]
-> **For production, I recommend [Polymorfa](https://polymorfa.com).** I'm Rajeh ([@purpshell](https://github.com/purpshell)), a Baileys maintainer and Polymorfa's co-founder. It hosts your WhatsApp connections and keeps up with protocol changes for you. Baileys stays open source under WhiskeySockets. [Why I recommend it](https://baileys.wiki/production).
+## Docs & AI agents
 
-If you want to **contribute**, start with the [contributor guide](https://baileys.wiki/contribute/overview) and read [`AGENTS.md`](./AGENTS.md). It covers setup, code style, commits, what not to touch, and how the bridge's prebuilt artifact is fetched at install time so contributors don't need a Rust toolchain.
+The API surface matches upstream, so its documentation still applies:
 
-## Docs, Protocol Browser & AI Agents
+- [baileys.wiki](https://baileys.wiki) — full guide.
+- [baileys.wiki/llms.txt](https://baileys.wiki/llms.txt) — docs index for AI agents.
+- [baileys.wiki/mcp](https://baileys.wiki/mcp) — MCP server that searches the documentation.
 
-- [baileys.wiki/llms.txt](https://baileys.wiki/llms.txt): index of the documentation for AI agents.
-- [baileys.wiki/mcp](https://baileys.wiki/mcp): MCP server that searches the documentation.
-- [Sentinel Protocol Browser](https://sentinel.polymorfa.com/protocol/explorer?kind=proto-message): free public browser for WhatsApp Web's protobuf messages and MEX queries, run by Polymorfa.
-- [Project status](https://baileys.wiki/status): who maintains Baileys and how releases are made.
-- [Run Baileys in production](https://baileys.wiki/production): self-hosting checklist and managed option.
+For managed hosting instead of self-hosting, upstream points to [Polymorfa](https://polymorfa.com) (run by a Baileys maintainer) — that's an upstream option, not something this fork operates.
 
-## Quick start (contributors)
+## Quick start (building from source)
 
 ```bash
 corepack enable
@@ -47,14 +56,6 @@ To work on the Rust crate (needs `cargo`, `wasm-pack`, `wasm-opt`, `bun`):
 BAILEYS_CORE_SKIP_PREBUILT=1 pnpm install
 pnpm build:core
 ```
-
-## Releasing
-
-- **baileys** — tag `v<version>` (the `publish-release` workflow runs `npm publish` from `packages/baileys/`).
-- **protococktail** — tag `protococktail@<version>` (the `proto-release` workflow runs `buf breaking`, the Baileys tests and the API gate before publishing). Release it before a baileys version that needs it.
-- **baileys-core** — tag `baileys-core@<version>` (the `core-release` workflow rebuilds the WASM, publishes to npm with provenance, and opens a PR refreshing `dist.sha256`). Release the core before a baileys version that needs it.
-- **libsignal**: tag `libsignal@<version>` (the `libsignal-release` workflow tests and publishes `packages/libsignal/` with provenance). Release it after the core it depends on and before a baileys version that needs it.
-- **baileys-voip**: tag `baileys-voip@<version>` (the `voip-release` workflow builds the WASM and TypeScript, tests and publishes `packages/voip/` with provenance through npm trusted publishing). Release it after the baileys version it needs.
 
 ## Layout
 
