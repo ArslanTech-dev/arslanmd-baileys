@@ -88,6 +88,18 @@ export const DEFAULT_CACHE_TTLS = {
 /** The value of each socket option you don't set. */
 export const DEFAULT_CONNECTION_CONFIG: SocketConfig = {
 	version: version as WAVersion,
+	// NOT Browsers.androidPhone()/Browsers.android(): socket.ts logs its own
+	// "⚠️ Using the Android browser is experimental and may lead to unexpected behavior" warning for
+	// that identity, unconditionally, on every connection - a reasonable opt-in, not a sane default
+	// for everyone. (It was tried as the default here; that single line change surfaced the warning
+	// on ~21 unrelated existing tests that assert no warnings, which is exactly what it would do to
+	// real apps that never asked for Android identity.) 'Mac OS'/'Safari' keeps pairing-code requests
+	// on the known-good path in getPairingCodePlatform (see companion-reg-client-utils.ts).
+	//
+	// If your app specifically needs view-once media fanned out to it - WhatsApp only does that for
+	// companions registered as a phone (validate-connection.ts reads `browser[1]` for
+	// UserAgent.Platform.ANDROID vs WEB) - opt in explicitly per connection:
+	// `browser: Browsers.androidPhone('Chrome')`, and expect that warning once you do.
 	browser: Browsers.macOS('Safari'),
 	waWebSocketUrl: 'wss://web.whatsapp.com/ws/chat',
 	connectTimeoutMs: 20_000,

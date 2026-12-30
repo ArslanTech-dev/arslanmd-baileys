@@ -72,6 +72,26 @@ export const MISSING_KEYS_ERROR_TEXT = 'Key used already or never filled'
 /** Why a message failed: WhatsApp restricted your account. */
 export const ACCOUNT_RESTRICTED_TEXT = 'Your account has been restricted'
 
+/**
+ * `messageStubParameters[1]` on the stub messages-recv.ts emits in place of view-once media
+ * WhatsApp won't fan out to this device (an `<unavailable type="…">` the phone never answers a
+ * resend for). `view_once_unavailable_fanout` is the current reason text; `view_once` is kept for
+ * older server responses with the same meaning.
+ */
+export const VIEW_ONCE_UNAVAILABLE_STUB_REASONS = new Set(['view_once_unavailable_fanout', 'view_once'])
+
+/**
+ * Whether `message` is that stub, so a bot can show something like "View once: unavailable"
+ * instead of treating a view-once message with no content as silently dropped. It still arrives
+ * through the normal `messages.upsert` event - this just names the check.
+ */
+export const isViewOnceUnavailableStub = (
+	message: Pick<proto.IWebMessageInfo, 'messageStubType' | 'messageStubParameters'>
+): boolean =>
+	message.messageStubType === proto.WebMessageInfo.StubType.CIPHERTEXT &&
+	message.messageStubParameters?.[0] === NO_MESSAGE_FOUND_ERROR_TEXT &&
+	VIEW_ONCE_UNAVAILABLE_STUB_REASONS.has(message.messageStubParameters?.[1] ?? '')
+
 // Retry configuration for failed decryption
 /** How often a failed decryption is tried again, and which errors mean there is no session. */
 export const DECRYPTION_RETRY_CONFIG = {

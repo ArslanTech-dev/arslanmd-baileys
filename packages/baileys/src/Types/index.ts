@@ -49,8 +49,8 @@ export type BrowsersMap = {
 	windows(browser: string): [string, string, string]
 	/** Shows up as an Android device, named `browser`. */
 	android(browser: string): [string, string, string]
-	/** Ready-made entry for a plain Android phone (no name needed). */
-	androidPhone(): [string, string, string]
+	/** Ready-made Android companion entry; defaults to 'Android Phone' as the device name. */
+	androidPhone(browser?: string): [string, string, string]
 	/** Shows up as the operating system this process runs on. */
 	appropriate(browser: string): [string, string, string]
 }

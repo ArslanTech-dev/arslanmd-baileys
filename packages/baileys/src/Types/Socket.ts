@@ -163,8 +163,10 @@ export type SocketConfig = {
 	version: WAVersion
 	/**
 	 * The system and browser WhatsApp shows in the list of linked devices, made with {@link Browsers}. A desktop app gets
-	 * more history than a browser.
-	 * @default Browsers.macOS('Chrome')
+	 * more history than a browser. An Android companion ({@link Browsers.android}/{@link Browsers.androidPhone}) is
+	 * required for view-once media to be delivered to this device at all, but socket.ts logs it as experimental -
+	 * it's an explicit opt-in, not the default.
+	 * @default Browsers.macOS('Safari')
 	 */
 	browser: WABrowserDescription
 	/** A display name to send when registering a new device. Mock servers use it to pick a phone number. */

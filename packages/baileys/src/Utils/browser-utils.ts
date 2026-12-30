@@ -22,9 +22,16 @@ export const Browsers: BrowsersMap = {
 	macOS: browser => ['Mac OS', browser, '14.4.1'],
 	baileys: browser => ['Baileys', browser, '6.5.0'],
 	windows: browser => ['Windows', browser, '10.0.22631'],
+	// NOTE: `['<name>', 'Android', '']` (name first, 'Android' second) is intentional, not a bug -
+	// it's the opposite shape from ubuntu/macOS/windows above because those describe a *browser on
+	// an OS* ([os, browser, version]), while this describes a *native Android companion*, which WA
+	// identifies by its second element. validate-connection.ts keys off `browser[1]` to decide the
+	// UserAgent platform (ANDROID vs WEB) and the DeviceProps platform type, and
+	// companion-reg-client-utils.ts keys off it for the pairing-code platform - flipping the order
+	// would silently stop both from recognizing the device as Android.
 	android: browser => [browser, 'Android', ''],
-	/** Ready-made entry for a plain Android phone, so you don't need to pick a name. */
-	androidPhone: () => ['Android Phone', 'Android', ''],
+	/** Ready-made Android companion entry. Defaults to 'Android Phone' as the device name; pass your own (e.g. `Browsers.androidPhone('Chrome')`) to show a different name in WhatsApp's linked-devices list. */
+	androidPhone: (browser = 'Android Phone') => [browser, 'Android', ''],
 	/** The appropriate browser based on your OS & release */
 	appropriate: browser => [PLATFORM_MAP[platform()] || 'Ubuntu', browser, release()]
 }

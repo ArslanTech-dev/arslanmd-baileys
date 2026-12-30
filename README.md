@@ -13,8 +13,16 @@ All credit for the original library goes to [WhiskeySockets](https://github.com/
 ## What's different in this fork
 
 - Package metadata (homepage, repository, author) points here instead of upstream.
-- `Browsers.androidPhone()` — a ready-made Android companion entry, so you don't have to name a device yourself.
 - The default `browser` option is `Browsers.macOS('Safari')` instead of `Browsers.macOS('Chrome')`, for more consistent pairing-code requests.
+- `Browsers.androidPhone(browser?)` — a ready-made Android companion entry (defaults to showing up as "Android Phone"), for apps that specifically need WhatsApp to fan view-once media out to them. **Not the default** — see below.
+- `requestPairingCode()` now validates the phone number (digits only, 7–15 chars) before calling WhatsApp, and attaches a short, human-readable `.pairingCodeHint` to a rejection (`rate-overlimit`, `bad-request`, timeout, …) without changing the error itself. `requestPairingCodeWithRetry()` is a new opt-in wrapper that retries just the transient failures (rate-overlimit, timeout) with exponential backoff — it never changes the socket's identity between attempts.
+- `isViewOnceUnavailableStub(message)` (from `Utils`) names a check that already existed in upstream's receive path: the stub WhatsApp sends instead of view-once media it won't fan out to this device. It was already delivered through `messages.upsert`, just without a documented way to recognize it — this gives bots a one-line way to show "View once: unavailable" instead of treating it as a dropped message.
+- `fetchLatestBaileysVersion()`/`fetchLatestWaWebVersion()` take an opt-in `cacheMs` option to reuse a recent result instead of refetching on every call (e.g. every reconnect attempt). Omit it and both behave exactly as before.
+
+**Considered and deliberately not changed:**
+- *Android identity as the default `browser`* — tried, reverted. WhatsApp only fans view-once media out to companions registered as a phone, which is real, but Baileys' own `socket.ts` logs "⚠️ Using the Android browser is experimental and may lead to unexpected behavior" on every connection that uses it. Defaulting to it would put that warning in front of every consumer of this fork who never asked for it, and it broke ~21 existing upstream tests that assert no warnings in unrelated flows. It stays available as an explicit opt-in: `browser: Browsers.androidPhone('Chrome')`.
+- *`Browsers.android`'s tuple order* ("fix" the apparent `[name, 'Android', '']` vs. other presets' `[OS, name, version]` inconsistency) — this is intentional, not a bug: `validate-connection.ts` and `companion-reg-client-utils.ts` both key off position `[1]` to detect an Android companion, and an existing test (`pairing-code.test.ts`) pins the current order. Flipping it would silently break Android identification everywhere, including the `androidPhone` preset above.
+- *Interactive buttons / native flow* — reviewed `interactive-messages.ts`; it already builds the current `nativeFlowMessage`/`interactiveMessage` format exclusively and explicitly rejects the deprecated raw `buttonsMessage` path with a clear error. No bug found, so nothing changed here.
 
 Everything else — the API, the protocol handling, the docs at [baileys.wiki](https://baileys.wiki) — is unchanged from upstream.
 

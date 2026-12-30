@@ -1867,9 +1867,22 @@ export const makeSocket = (config: SocketConfig) => {
 			throw new Error('Custom pairing code must be exactly 8 chars')
 		}
 
+		// Strip everything but digits (spaces, dashes, parens, a leading '+') so callers can pass
+		// a number copied straight from a contact card. jidEncode() needs a bare E.164-style string.
+		const normalizedPhoneNumber = phoneNumber.replace(/[^0-9]/g, '')
+		// 7-15 digits is E.164's range (country code included, no '+'). This only catches obvious
+		// mistakes (empty string, a '+' left in, a formatted local number) - WhatsApp is still the
+		// source of truth for whether the number itself is valid/registrable.
+		if (normalizedPhoneNumber.length < 7 || normalizedPhoneNumber.length > 15) {
+			throw new Boom(
+				`Invalid phone number for pairing: expected 7-15 digits (country code, no '+', no spaces), got "${phoneNumber}"`,
+				{ statusCode: 400 }
+			)
+		}
+
 		const previous = { me: authState.creds.me, pairingCode: authState.creds.pairingCode }
 		const me = {
-			id: jidEncode(phoneNumber, 's.whatsapp.net'),
+			id: jidEncode(normalizedPhoneNumber, 's.whatsapp.net'),
 			name: '~'
 		}
 		authState.creds.pairingCode = pairingCode
@@ -1888,10 +1901,81 @@ export const makeSocket = (config: SocketConfig) => {
 				ev.emit('creds.update', authState.creds)
 			}
 
+			// Enrich, don't replace: existing callers (and our own tests) match on `.message`/`.data`
+			// of the original error, so we only attach a human-readable hint alongside it.
+			if (error && typeof error === 'object') {
+				;(error as { pairingCodeHint?: string }).pairingCodeHint = describePairingCodeError(error)
+			}
+
 			throw error
 		}
 
 		return pairingCode
+	}
+
+	/**
+	 * Explains a `requestPairingCode` rejection in a short, human sentence. Doesn't change or
+	 * wrap the error - just something to log or show a user, since WA's own error text
+	 * ("rate-overlimit", "bad-request", ...) isn't self-explanatory out of context.
+	 */
+	const describePairingCodeError = (error: unknown): string => {
+		if (error instanceof Boom) {
+			const code = typeof error.data === 'number' ? error.data : error.output?.statusCode
+			if (error.output?.statusCode === DisconnectReason.timedOut) {
+				return 'Timed out waiting for WhatsApp to answer the pairing-code request; check your connection and try again.'
+			}
+
+			if (error.message === 'rate-overlimit' || code === 429) {
+				return 'WhatsApp is rate-limiting pairing-code requests for this number. Wait before requesting another code.'
+			}
+
+			if (error.message === 'bad-request' || code === 400) {
+				return 'WhatsApp rejected the pairing-code request (bad-request). Double check the phone number and the configured browser identity.'
+			}
+
+			if (error.message === 'conflict' || code === 409) {
+				return 'This number is already pairing/linked elsewhere (conflict).'
+			}
+
+			return `WhatsApp refused the pairing-code request: ${error.message}`
+		}
+
+		return error instanceof Error
+			? `Pairing-code request failed: ${error.message}`
+			: 'Pairing-code request failed with an unknown error.'
+	}
+
+	/**
+	 * Like `requestPairingCode`, but retries rate-overlimit/timeout failures with exponential
+	 * backoff (bad-request and other errors are not retried - retrying those just repeats the
+	 * same mistake). Never changes `browser`/identity between attempts; that's the caller's
+	 * choice, made once when the socket was created.
+	 *
+	 * @param phoneNumber - same as `requestPairingCode`
+	 * @param options - `customPairingCode` passthrough; `retries` (default 2) and `baseDelayMs`
+	 *   (default 1500, doubled each attempt) control the backoff
+	 */
+	const requestPairingCodeWithRetry = async (
+		phoneNumber: string,
+		options: { customPairingCode?: string; retries?: number; baseDelayMs?: number } = {}
+	): Promise<string> => {
+		const { customPairingCode, retries = 2, baseDelayMs = 1500 } = options
+		for (let attempt = 0; ; attempt++) {
+			try {
+				return await requestPairingCode(phoneNumber, customPairingCode)
+			} catch (error) {
+				const retryable =
+					error instanceof Boom &&
+					(error.message === 'rate-overlimit' ||
+						error.data === 429 ||
+						error.output?.statusCode === DisconnectReason.timedOut)
+				if (!retryable || attempt >= retries) {
+					throw error
+				}
+
+				await new Promise(resolve => setTimeout(resolve, baseDelayMs * 2 ** attempt))
+			}
+		}
 	}
 
 	const sendCompanionHello = async (jid: string, pairingCode: string) => {
@@ -2471,6 +2555,7 @@ export const makeSocket = (config: SocketConfig) => {
 		refreshMediaConn,
 		getMediaHost,
 		requestPairingCode,
+		requestPairingCodeWithRetry,
 		updateServerTimeOffset,
 		sendUnifiedSession,
 		wamBuffer: publicWAMBuffer,

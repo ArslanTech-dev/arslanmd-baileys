@@ -440,14 +440,56 @@ export function bindWaitForEvent<EventMap extends Pick<BaileysEventMap, 'connect
 export const bindWaitForConnectionUpdate = (ev: Pick<BaileysEventEmitter<CoreEventMap>, 'on' | 'off'>) =>
 	bindWaitForEvent(ev, 'connection.update')
 
+/** `fetchLatestBaileysVersion`/`fetchLatestWaWebVersion` options, plus an opt-in short result cache. */
+export type FetchVersionOptions = HttpRequestOptions & {
+	/**
+	 * Reuse the last result for this many ms instead of making a new request - useful if you call this
+	 * on every (re)connect attempt. Unset (the default) always makes a fresh request, same as before
+	 * this option existed.
+	 */
+	cacheMs?: number
+}
+
+type VersionResult = { version: WAVersion; isLatest: boolean; error?: unknown }
+let baileysVersionCache: { result: VersionResult; expiresAt: number } | undefined
+let waWebVersionCache: { result: VersionResult; expiresAt: number } | undefined
+
+const cached = async (
+	slot: 'baileys' | 'waWeb',
+	cacheMs: number | undefined,
+	fetchFresh: () => Promise<VersionResult>
+): Promise<VersionResult> => {
+	if (!cacheMs || cacheMs <= 0) {
+		return fetchFresh()
+	}
+
+	const store = slot === 'baileys' ? baileysVersionCache : waWebVersionCache
+	if (store && store.expiresAt > Date.now()) {
+		return store.result
+	}
+
+	const result = await fetchFresh()
+	const entry = { result, expiresAt: Date.now() + cacheMs }
+	if (slot === 'baileys') {
+		baileysVersionCache = entry
+	} else {
+		waWebVersionCache = entry
+	}
+
+	return result
+}
+
 /**
  * Reads the WhatsApp Web version from the newest Baileys code on GitHub. You rarely need it: each release already
  * has a version that works.
  *
- * @param options - options for the request
+ * @param options - options for the request, plus `cacheMs` to reuse a recent result instead of refetching
  * @returns the version. If the request fails, the one of this release with `isLatest: false` and the `error`
  */
-export const fetchLatestBaileysVersion = async (options: HttpRequestOptions = {}) => {
+export const fetchLatestBaileysVersion = async ({ cacheMs, ...options }: FetchVersionOptions = {}) =>
+	cached('baileys', cacheMs, () => fetchLatestBaileysVersionUncached(options))
+
+const fetchLatestBaileysVersionUncached = async (options: HttpRequestOptions = {}): Promise<VersionResult> => {
 	const URL = 'https://raw.githubusercontent.com/WhiskeySockets/Baileys/master/src/Defaults/index.ts'
 	try {
 		const response = await httpFetch(URL, {
@@ -489,10 +531,13 @@ export const fetchLatestBaileysVersion = async (options: HttpRequestOptions = {}
 /**
  * Reads the newest version from WhatsApp Web itself. It may be too new for this release of Baileys.
  *
- * @param options - options for the request
+ * @param options - options for the request, plus `cacheMs` to reuse a recent result instead of refetching
  * @returns the version. If the request fails, the one of this release with `isLatest: false` and the `error`
  */
-export const fetchLatestWaWebVersion = async (options: HttpRequestOptions = {}) => {
+export const fetchLatestWaWebVersion = async ({ cacheMs, ...options }: FetchVersionOptions = {}) =>
+	cached('waWeb', cacheMs, () => fetchLatestWaWebVersionUncached(options))
+
+const fetchLatestWaWebVersionUncached = async (options: HttpRequestOptions = {}): Promise<VersionResult> => {
 	try {
 		const { response, version } = await requestWaWebVersion(options)
 

@@ -141,6 +141,20 @@ export type WASocketConnection = {
 	requestPairingCode: (phoneNumber: string, customPairingCode?: string) => Promise<string>
 
 	/**
+	 * Like {@link requestPairingCode}, but retries rate-overlimit/timeout failures with
+	 * exponential backoff. Doesn't retry `bad-request` or other non-transient errors, and never
+	 * changes the socket's `browser` identity between attempts.
+	 *
+	 * @param phoneNumber - same as {@link requestPairingCode}
+	 * @param options - `customPairingCode` passthrough, plus `retries` (default 2) and
+	 *   `baseDelayMs` (default 1500, doubled each attempt)
+	 */
+	requestPairingCodeWithRetry: (
+		phoneNumber: string,
+		options?: { customPairingCode?: string; retries?: number; baseDelayMs?: number }
+	) => Promise<string>
+
+	/**
 	 * Waits for a `connection.update` that passes a check.
 	 *
 	 * @param check - called with each update; return `true` to stop waiting
