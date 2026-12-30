@@ -13,6 +13,7 @@ All credit for the original library goes to [WhiskeySockets](https://github.com/
 ## What's different in this fork
 
 - Package metadata (homepage, repository, author) points here instead of upstream.
+- Published to npm as **`@arslan/baileys`**, not `baileys` — a deliberate, later decision (see below), not the drop-in default this fork started with. If your app currently does `import ... from 'baileys'`, either change those imports to `@arslan/baileys`, or alias it in your own `package.json` so you don't have to: `"baileys": "npm:@arslan/baileys@^7.3.1"`.
 - The default `browser` option is `Browsers.macOS('Safari')` instead of `Browsers.macOS('Chrome')`, for more consistent pairing-code requests.
 - `Browsers.androidPhone(browser?)` — a ready-made Android companion entry (defaults to showing up as "Android Phone"), for apps that specifically need WhatsApp to fan view-once media out to them. **Not the default** — see below.
 - `requestPairingCode()` now validates the phone number (digits only, 7–15 chars) before calling WhatsApp, and attaches a short, human-readable `.pairingCodeHint` to a rejection (`rate-overlimit`, `bad-request`, timeout, …) without changing the error itself. `requestPairingCodeWithRetry()` is a new opt-in wrapper that retries just the transient failures (rate-overlimit, timeout) with exponential backoff — it never changes the socket's identity between attempts.
@@ -30,13 +31,17 @@ Everything else — the API, the protocol handling, the docs at [baileys.wiki](h
 
 | Package | Path | Description |
 |---|---|---|
-| [`baileys`](./packages/baileys) | `packages/baileys/` | The TypeScript WhatsApp Web library. |
+| [`@arslan/baileys`](./packages/baileys) | `packages/baileys/` | The TypeScript WhatsApp Web library. |
 | [`baileys-core`](./packages/core) | `packages/core/` | The Rust → WebAssembly core used by `baileys`: binary protocol, Noise, Signal, app-state and message secret crypto. |
 | [`protococktail`](./packages/proto) | `packages/proto/` | WhatsApp protobuf schema and generated bindings used by `baileys`. |
 | [`libsignal`](./packages/libsignal) | `packages/libsignal/` | Signal sessions and sender keys over a small store interface, built on the core. |
 | [`baileys-voip`](./packages/voip) | `packages/voip/` | Voice and video calls for Baileys. |
 
-> Upstream publishes these to npm under the `baileys` / `@whiskeysockets/*` names. This fork is not published separately — build it from source (below), or point your project's dependency at this repo/commit.
+> `baileys-core`, `protococktail`, `libsignal` and `baileys-voip` are unchanged from upstream in this fork and are consumed straight from their real upstream npm packages — only `packages/baileys` itself is published separately here, as `@arslan/baileys`.
+
+## Example
+
+[`examples/termux-bot`](./examples/termux-bot) — a small bot built on `@arslan/baileys`: pairing-code login (using this fork's `requestPairingCodeWithRetry`), replies to `.ping`/`.alive`. Written to run in [Termux](https://termux.dev) on Android, but it's plain Node.js and runs anywhere.
 
 ## Docs & AI agents
 
@@ -69,11 +74,13 @@ pnpm build:core
 
 ```
 packages/
-  baileys/                  # the npm `baileys` library (src/, WAProto/, Example/, …)
+  baileys/                  # the npm `@arslan/baileys` library (src/, WAProto/, Example/, …)
   core/                     # baileys-core: the Rust crate + TS loader for its WASM
   proto/                    # protococktail: WAProto.proto, generated bindings, extraction scripts
   libsignal/                # libsignal: Signal sessions and sender keys on the core
   voip/                     # baileys-voip: calls, on whatsapp-rust's calling stack in WASM
+examples/
+  termux-bot/               # small pairing-code bot on @arslan/baileys, meant for Termux
 docs/                       # Mintlify site for baileys.wiki (English and Brazilian Portuguese)
 .github/workflows/          # CI: build, test, e2e, lint, core-build, core-release, voip-release, …
 ```

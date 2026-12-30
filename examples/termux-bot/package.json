@@ -1,0 +1,14 @@
+{
+  "name": "arslanmd-termux-bot",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Chota sa smoke-test bot for @arslan/baileys (ARSLAN MD fork), Termux mein chalane ke liye",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@arslan/baileys": "file:../../packages/baileys",
+    "pino": "^9"
+  }
+}

@@ -1,7 +1,10 @@
 {
-  "name": "baileys",
+  "name": "@arslan/baileys",
   "type": "module",
   "version": "7.3.1",
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "TypeScript library for the WhatsApp Web API — ARSLAN MD fork maintained by ArslaTechs, based on the original Baileys by WhiskeySockets. Upstream docs: https://baileys.wiki",
   "keywords": [
     "baileys",
